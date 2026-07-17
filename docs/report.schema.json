@@ -1,0 +1,503 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/KanadeK/what-the-ignore/main/docs/report.schema.json",
+  "title": "WhatTheIgnore analysis report",
+  "description": "Version 1.0.0 JSON export produced by WhatTheIgnore.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "summary",
+    "sources",
+    "rules",
+    "paths",
+    "warnings",
+    "inputIssues"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^/\\\\]+$",
+      "description": "Optional sanitized repository-root basename, included only with user opt-in."
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pathAnalysis"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/warning"
+      }
+    },
+    "inputIssues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/inputIssue"
+      }
+    }
+  },
+  "$defs": {
+    "nonNegativeInteger": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\]+$"
+    },
+    "sourceDirectory": {
+      "type": "string",
+      "pattern": "^(?:$|(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\]+)$"
+    },
+    "ruleStatus": {
+      "enum": [
+        "Active",
+        "Matched",
+        "Unmatched",
+        "Overridden",
+        "Blocked negation",
+        "Broad rule",
+        "Comment",
+        "Blank"
+      ]
+    },
+    "ruleReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "line", "raw", "pattern", "negated"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "raw": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "negated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "matchedRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "line",
+        "raw",
+        "pattern",
+        "negated",
+        "stateAfter",
+        "decisive",
+        "blocked",
+        "explanation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "raw": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "stateAfter": {
+          "enum": ["ignored", "tracked"]
+        },
+        "decisive": {
+          "type": "boolean"
+        },
+        "blocked": {
+          "type": "boolean"
+        },
+        "explanation": {
+          "type": "string"
+        }
+      }
+    },
+    "warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "code",
+        "severity",
+        "message",
+        "reason",
+        "paths",
+        "source",
+        "line",
+        "suggestedRule",
+        "suggestedSource"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "enum": [
+            "blocked-negation",
+            "broad-rule",
+            "sensitive-path-unignored",
+            "sensitive-path-reincluded"
+          ]
+        },
+        "severity": {
+          "enum": ["warning", "info"]
+        },
+        "message": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relativePath"
+          }
+        },
+        "source": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/relativePath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "suggestedRule": {
+          "type": ["string", "null"]
+        },
+        "suggestedSource": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/relativePath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pathCount",
+        "explicitPathCount",
+        "inferredPathCount",
+        "ignoredCount",
+        "trackedCount",
+        "warningCount",
+        "sourceCount",
+        "ruleCount"
+      ],
+      "properties": {
+        "pathCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "explicitPathCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "inferredPathCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "ignoredCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "trackedCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "warningCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "sourceCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "ruleCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "directory", "ruleIds"],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "directory": {
+          "$ref": "#/$defs/sourceDirectory"
+        },
+        "ruleIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "sourceDirectory",
+        "line",
+        "raw",
+        "pattern",
+        "kind",
+        "negated",
+        "directoryOnly",
+        "anchored",
+        "containsSlash",
+        "trailingSpaceCount",
+        "escapedTrailingSpace",
+        "status",
+        "statuses",
+        "matchCount",
+        "decisiveCount",
+        "blockedCount",
+        "affectedPaths"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "sourceDirectory": {
+          "$ref": "#/$defs/sourceDirectory"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "raw": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": ["pattern", "comment", "blank"]
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "directoryOnly": {
+          "type": "boolean"
+        },
+        "anchored": {
+          "type": "boolean"
+        },
+        "containsSlash": {
+          "type": "boolean"
+        },
+        "trailingSpaceCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "escapedTrailingSpace": {
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/ruleStatus"
+        },
+        "statuses": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ruleStatus"
+          }
+        },
+        "matchCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "decisiveCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "blockedCount": {
+          "$ref": "#/$defs/nonNegativeInteger"
+        },
+        "affectedPaths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relativePath"
+          }
+        }
+      }
+    },
+    "pathAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "kind",
+        "inferred",
+        "ignored",
+        "decisiveRule",
+        "matchedRules",
+        "ruleSource",
+        "ruleLine",
+        "explanation",
+        "warnings"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "kind": {
+          "enum": ["file", "directory"]
+        },
+        "inferred": {
+          "type": "boolean"
+        },
+        "ignored": {
+          "type": "boolean"
+        },
+        "decisiveRule": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ruleReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "matchedRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/matchedRule"
+          }
+        },
+        "ruleSource": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/relativePath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ruleLine": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/warning"
+          }
+        }
+      }
+    },
+    "inputIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "input", "message"],
+      "properties": {
+        "code": {
+          "enum": [
+            "absolute-path",
+            "path-traversal",
+            "empty-path",
+            "invalid-path",
+            "duplicate-path",
+            "invalid-source-path",
+            "duplicate-source"
+          ]
+        },
+        "input": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

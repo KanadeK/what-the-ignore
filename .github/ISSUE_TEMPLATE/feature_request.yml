@@ -1,0 +1,50 @@
+name: Feature request
+description: Suggest a focused improvement to WhatTheIgnore.
+title: '[Feature]: '
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the user problem first. Proposed features must preserve the local-only privacy model unless the tradeoff is explicitly discussed.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is difficult today, and who encounters it?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Explain the workflow and expected outcome.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe workarounds or smaller approaches you considered.
+
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy and accessibility impact
+      description: Note any new file access, persistence, network, keyboard, screen-reader, or motion considerations.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Submission checks
+      options:
+        - label: I searched existing issues and roadmap items for a similar request.
+          required: true
+        - label: I understand that a request is not a commitment to implement the feature.
+          required: true

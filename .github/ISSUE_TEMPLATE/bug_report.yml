@@ -1,0 +1,81 @@
+name: Bug report
+description: Report a reproducible problem in WhatTheIgnore.
+title: '[Bug]: '
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve WhatTheIgnore. Remove private paths, secrets, and file contents before submitting. Security vulnerabilities belong in a private security advisory, not a public issue.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The version, commit SHA, or deployment you tested.
+      placeholder: v0.1.0 or a commit SHA
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and operating system
+      description: Include browser and OS versions when available.
+      placeholder: Firefox 139 on Windows 11
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Provide the smallest safe set of rules and relative paths that reproduces the problem.
+      placeholder: |
+        1. Load the sample.
+        2. Replace the root rules with …
+        3. Select the path …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What result did you expect, and what does Git report if relevant?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include exact error messages where useful.
+    validations:
+      required: true
+
+  - type: textarea
+    id: git-baseline
+    attributes:
+      label: Git baseline
+      description: For matching differences, include sanitized output from `git check-ignore -v --no-index <path>`.
+      render: shell
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output or screenshots
+      description: Attach only sanitized diagnostics. Never include credentials or private project data.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Submission checks
+      options:
+        - label: I searched existing issues for the same problem.
+          required: true
+        - label: I removed secrets, absolute paths, and other private project information.
+          required: true
+        - label: This report does not describe a security vulnerability.
+          required: true
